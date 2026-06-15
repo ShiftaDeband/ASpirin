@@ -147,6 +147,9 @@ begin
           case Ev.Exception.ExceptionRecord.ExceptionCode of
              EXCEPTION_ACCESS_VIOLATION: Status := OnAccessViolation(FThreads[Ev.dwThreadId], Ev.Exception.ExceptionRecord);
 
+             EXCEPTION_GUARD_PAGE:
+               Status := OnAccessViolation(FThreads[Ev.dwThreadId], Ev.Exception.ExceptionRecord);
+
              EXCEPTION_BREAKPOINT:
              begin
                if FSoftBPs.ContainsKey(Ev.Exception.ExceptionRecord.ExceptionAddress) then

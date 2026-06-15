@@ -4,6 +4,9 @@ interface
 
 uses Windows, SysUtils;
 
+const
+  EXCEPTION_GUARD_PAGE = $80000001;
+
 function NtQueryInformationProcess(ProcessHandle: THandle; ProcessInformationClass: DWORD;
   ProcessInformation: Pointer; ProcessInformationLength: DWORD; ReturnLength: PCardinal): Integer; stdcall; external 'ntdll.dll';
 function NtQueryInformationThread(ThreadHandle: THandle; ThreadInformationClass: DWORD;

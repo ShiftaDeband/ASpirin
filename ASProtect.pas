@@ -141,6 +141,10 @@ begin
   FGuardAddrs := TList<NativeUInt>.Create;
   // 1020 because 1000 has some extra code shuffling going on...
   SetBreakpoint(FImageBase + $1020, hwWrite);
+  // PAGE_GUARD catches writes without relying on debug registers
+  VirtualProtectEx(FProcess.hProcess,
+    Pointer(FImageBase + FPESections[0].VirtualAddress + $1000),
+    $1000, PAGE_READWRITE or PAGE_GUARD, @FPESections[0].Characteristics);
 end;
 
 procedure TASDebugger.GetASRegion(Address: NativeUInt);
@@ -462,6 +466,14 @@ begin
     // At this point, any exception is real (i.e., a bug).
     inherited;
     WaitForSingleObject(Handle, INFINITE);
+  end;
+
+  // PAGE_GUARD exception: ASProtect writing to the section
+  if ExcRecord.ExceptionCode = EXCEPTION_GUARD_PAGE then
+  begin
+    if FASRegion.Address = 0 then
+      GetASRegion(NativeUInt(ExcRecord.ExceptionAddress));
+    Exit(DBG_CONTINUE);
   end;
 
   if not IsGuardedAddress(ExcRecord.ExceptionInformation[1]) then
